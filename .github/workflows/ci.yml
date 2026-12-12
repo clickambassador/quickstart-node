@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [20, 22, 24]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - name: Tests against the mock API, plus the public reads against the live API
+        run: npm test
+        env:
+          LIVE: "1"
+      - name: The scripts run as documented (public reads, no token)
+        run: npm run public
+      - name: The vendored spec is a well-formed snapshot the mock can serve
+        run: node -e "import('./mock/server.mjs').then(async (m) => { const k = await m.startMock(); const r = await fetch(k.url + '/api/v1/operations'); const n = (await r.json()).data.length; await k.close(); if (n < 200) throw new Error('only ' + n + ' operations'); console.log(n + ' operations'); })"
