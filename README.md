@@ -50,8 +50,8 @@ await ca.campaigns.publish({ id: draft.id }, { dryRun: true }); // validates, ch
 const { data: analytics } = await ca.analytics.campaign.get({ id: draft.id });
 ```
 
-A draft is invisible to creators and moves no money. `campaigns.create` itself has no dry run, which is why the script
-creates nothing without `--write`; the dry run is on `campaigns.publish`, where it tells you what is still missing.
+A draft is invisible to creators and moves no money. The script creates nothing without `--write`; `campaigns.create`
+has a dry run too, and the one on `campaigns.publish` tells you what is still missing.
 
 ## 60 seconds as a creator
 
